@@ -13,7 +13,9 @@ load_dotenv()
 class TerminalApp:
     def __init__(self):
         self.stt = SpeechToText()
-        self.api_key = os.getenv('GEMINI_API_KEY', 'REMOVED_API_KEY')
+        self.api_key = os.getenv('GEMINI_API_KEY')
+        if not self.api_key:
+            raise RuntimeError("請先在 .env 設定 GEMINI_API_KEY（可參考 .env.example）")
         self.is_first_conversation = True
         self.prompts = self._load_prompts()
         self.initial_response = None
@@ -24,7 +26,7 @@ class TerminalApp:
     def _load_prompts(self):
         """載入所有提示詞"""
         prompts = []
-        prompt_dir = r"D:\code by corsor\gemini_custom_prompt\prompts\C0"
+        prompt_dir = os.getenv("PROMPT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompts"))
         
         # 檢查資料夾是否存在
         if not os.path.exists(prompt_dir):
